@@ -11,7 +11,7 @@ import { MessageItem } from "../ui/MessageItem";
 const STORAGE_KEY = "mini-chatgpt-session";
 
 
-
+// init ChatSession object
 function createSeedSession(): ChatSession {
 	const now = Date.now();
 	return {
@@ -22,6 +22,7 @@ function createSeedSession(): ChatSession {
 	};
 }
 
+// gets the response from the AI provided by Puter.com
 async function getAIMsg(session: ChatSession): Promise<string> {
 	const response = await puter.ai.chat(session.messages).then((res: AIResponse) => {
 		return res
@@ -87,12 +88,7 @@ export function ChatApp() {
 		setSession({ ...session, messages: [...session.messages, userMsg] });
 		setInput("");
 
-		await new Promise((r) => setTimeout(r, 1000));
-
-		const error = Math.random() < 0.1;
-		const assistantContent = error
-			? "[Simulated error] Something went wrong. Try again."
-			: await getAIMsg({ ...session, messages: [...session.messages, userMsg] });
+		const assistantContent = await getAIMsg({ ...session, messages: [...session.messages, userMsg] });
 		const aiMsg: Message = {
 			id: crypto.randomUUID(),
 			role: "assistant",
@@ -103,6 +99,7 @@ export function ChatApp() {
 		setIsSending(false);
 	}
 
+	// Turns Enter into “send” and Shift+Enter into “newline”
 	function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
 		if (e.key === "Enter" && !e.shiftKey) {
 			e.preventDefault();
