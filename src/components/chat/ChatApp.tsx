@@ -23,14 +23,11 @@ function createSeedSession(): ChatSession {
 }
 
 async function getAIMsg(session: ChatSession): Promise<string> {
-	console.log(session.messages)
 	const response = await puter.ai.chat(session.messages).then((res: AIResponse) => {
 		return res
 	}).catch((error: AIErrorResponse) => {
-		console.error("AI response error:", error);
 		return error
 	});
-	console.log(response)
 	return response.message.content
 }
 
